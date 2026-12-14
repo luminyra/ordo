@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format
+is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `Generator` issues Snowflake-style int64 IDs that sort by creation time. `Layout` sets the epoch and the node and sequence bits (41/10/12 by default), and `Layout.Decompose` and `Layout.FirstAt` read and bound IDs.
+- `ClockPolicy` chooses whether `Next` waits out a backward clock step of up to `MaxClockWait` or fails with `ErrClockBackward`. A generator waits for the next millisecond when its sequence runs out and never issues an ID twice.
+- `NodeSource` supplies the node ID as a `Lease` that can end (`ErrNodeLost`) and be released by `Generator.Close`. `StaticNode` takes it from configuration.
+- `Sequencer` hands out strictly increasing sequence numbers per key from blocks reserved in a `Store`, with background prefetch, shared reservations for concurrent misses, idle and capacity eviction, `NextN` for batches and `Forget` for ownership changes.
+- `SQLStore` reserves blocks with one upsert on PostgreSQL or SQLite through `database/sql`. `MemoryStore` keeps marks in memory for tests.
