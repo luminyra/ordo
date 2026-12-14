@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/ordo/logo.webp" alt="The ordo logo." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/ordo/logo.webp" alt="A mechanical counter showing 042." width="96" height="96">
 
 # ordo
 
@@ -16,7 +16,7 @@ ordo numbers things in order. It issues unique, time-ordered int64 IDs across a 
 - **SQL store included.** `SQLStore` reserves a block in a single PostgreSQL or SQLite upsert through `database/sql`. Any store with an atomic add fits the one-method `Store` interface.
 
 <p align="center">
-  <img src="https://images.luminyra.dev/luminyra/github/ordo/cover.webp" alt="The ordo cover." width="640">
+  <img src="https://images.luminyra.dev/luminyra/github/ordo/cover.webp" alt="A teal counter with a brass lever sits beside a stack of tickets." width="640">
 </p>
 
 ## Contents
@@ -146,6 +146,8 @@ ids, err := ordo.NewGenerator(ctx, lease, ordo.GeneratorConfig{})
 Once `Done` is closed, `Next` returns `ErrNodeLost`. Create a new generator with a new lease to continue.
 
 ### Number the messages of a conversation
+
+<p align="center"><a href="https://images.luminyra.dev/luminyra/github/ordo/demo.webp"><img src="https://images.luminyra.dev/luminyra/github/ordo/demo.webp" alt="Chats A and B each start at message 1. The next message in chat A gets number 2." width="760"></a></p>
 
 ```go
 seq, err := seqs.Next(ctx, "conversation:"+conversationID)
