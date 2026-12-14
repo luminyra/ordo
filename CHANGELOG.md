@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+Released as `v0.1.0`.
+
 ### Added
 
 - `Generator` issues Snowflake-style int64 IDs that sort by creation time. `Layout` sets the epoch and the node and sequence bits (41/10/12 by default), and `Layout.Decompose` and `Layout.FirstAt` read and bound IDs.
