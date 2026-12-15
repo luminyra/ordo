@@ -229,7 +229,7 @@ On an Apple M4 with 10 parallel goroutines, `Generator.Next` takes 244 ns, the s
 
 `make check` checks formatting and module metadata, vets, runs shuffled race tests, enforces 95% statement coverage and runs the examples. Generator and sequencer timing tests use `testing/synctest`. The unit tests run `SQLStore` through `database/sql` against an in-process fake driver.
 
-`make integration` runs the store contract, including several sequencers sharing one table, against SQLite and a disposable PostgreSQL 16 container started with Docker. The drivers live in the separate `internal/integration` module, which replaces ordo with the checkout, so the root module depends only on the standard library and Luminyra modules. Use `make bench` to measure `Generator.Next` and `Sequencer.Next`.
+`make integration` runs the store contract, including several sequencers sharing one table, against SQLite and a disposable PostgreSQL 18.7 container started with Docker. The drivers live in the separate `internal/integration` module, which replaces ordo with the checkout, so the root module depends only on the standard library and Luminyra modules. Use `make bench` to measure `Generator.Next` and `Sequencer.Next`.
 
 ## Versioning
 
