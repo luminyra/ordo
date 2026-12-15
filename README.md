@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/ordo/logo-v4.webp" alt="Two overlapping tickets." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/ordo/logo-v5.webp" alt="Three overlapping tickets with an increasing number of punch holes." width="96" height="96">
 
 # ordo
 
