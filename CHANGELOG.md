@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-18
+
+Released as `v0.1.2`.
+
 - `Generator.Next` no longer holds the generator's lock while it waits for the next millisecond or for a backward clock step, so `Close` and other callers are not blocked behind it.
 
 ## [0.1.1] - 2026-12-15
