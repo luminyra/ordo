@@ -1,6 +1,7 @@
 package ordo
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -77,7 +78,7 @@ func (cfg SequencerConfig) Validate() error {
 	if cfg.Block < 0 {
 		errs = append(errs, fmt.Errorf("block must not be negative, got %d", cfg.Block))
 	}
-	if block := cmpOr(cfg.Block, DefaultBlock); cfg.Block >= 0 && cfg.Prefetch >= block {
+	if block := cmp.Or(cfg.Block, DefaultBlock); cfg.Block >= 0 && cfg.Prefetch >= block {
 		errs = append(errs, fmt.Errorf("prefetch must be less than the block of %d, got %d", block, cfg.Prefetch))
 	}
 	if cfg.MaxKeys < 0 {
@@ -87,14 +88,6 @@ func (cfg SequencerConfig) Validate() error {
 		return fmt.Errorf("ordo: invalid sequencer config: %w", errors.Join(errs...))
 	}
 	return nil
-}
-
-func cmpOr[T comparable](v, def T) T {
-	var zero T
-	if v == zero {
-		return def
-	}
-	return v
 }
 
 const (
@@ -165,12 +158,12 @@ func NewSequencer(store Store, cfg SequencerConfig) (*Sequencer, error) {
 	if store == nil {
 		return nil, errs.New("ordo: nil store")
 	}
-	block := cmpOr(cfg.Block, DefaultBlock)
+	block := cmp.Or(cfg.Block, DefaultBlock)
 	prefetch := cfg.Prefetch
 	if prefetch == 0 {
 		prefetch = block / 4
 	}
-	maxKeys := cmpOr(cfg.MaxKeys, DefaultMaxKeys)
+	maxKeys := cmp.Or(cfg.MaxKeys, DefaultMaxKeys)
 	// A power of two no larger than maxKeys, so that every shard holds at
 	// least one key and the total stays within maxKeys.
 	n := min(maxShards, 1<<(bits.Len(uint(maxKeys))-1))
@@ -180,8 +173,8 @@ func NewSequencer(store Store, cfg SequencerConfig) (*Sequencer, error) {
 		block:    block,
 		prefetch: prefetch,
 		perShard: maxKeys / n,
-		idle:     cmpOr(cfg.IdleTimeout, DefaultIdleTimeout),
-		timeout:  cmpOr(cfg.Timeout, DefaultReserveTimeout),
+		idle:     cmp.Or(cfg.IdleTimeout, DefaultIdleTimeout),
+		timeout:  cmp.Or(cfg.Timeout, DefaultReserveTimeout),
 		start:    time.Now(),
 		seed:     maphash.MakeSeed(),
 		shards:   make([]shard, n),

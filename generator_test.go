@@ -240,6 +240,34 @@ func TestGeneratorClockBackward(t *testing.T) {
 	})
 }
 
+func TestGeneratorWaitDoesNotHoldLock(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		g := newTestGenerator(t, GeneratorConfig{Layout: Layout{Epoch: bubbleEpoch}, MaxClockWait: 50 * time.Millisecond})
+		var offset time.Duration
+		g.now = skewClock(&offset)
+		if _, err := g.Next(); err != nil {
+			t.Fatal(err)
+		}
+		offset = -30 * time.Millisecond
+		errc := make(chan error, 1)
+		go func() {
+			_, err := g.Next()
+			errc <- err
+		}()
+		synctest.Wait() // Next is waiting out the backward step
+		start := time.Now()
+		if err := g.Close(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if waited := time.Since(start); waited != 0 {
+			t.Errorf("Close waited %v behind a waiting Next", waited)
+		}
+		if err := <-errc; !errors.Is(err, ErrClosed) {
+			t.Errorf("Next closed during its wait = %v, want ErrClosed", err)
+		}
+	})
+}
+
 func TestGeneratorTimeRange(t *testing.T) {
 	g := newTestGenerator(t, GeneratorConfig{Layout: Layout{Epoch: time.Now().Add(time.Hour)}})
 	if _, err := g.Next(); !errors.Is(err, ErrTimeRange) {

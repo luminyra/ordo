@@ -191,44 +191,52 @@ func (g *Generator) Layout() Layout { return g.layout }
 // [ErrTimeRange] outside the layout's lifetime, with [ErrNodeLost] once the
 // node lease ends and with [ErrClosed] after Close.
 func (g *Generator) Next() (int64, error) {
+	for {
+		id, wait, err := g.next()
+		if wait == 0 {
+			return id, err
+		}
+		// Wait without the lock, so Close and other callers are not held up.
+		time.Sleep(wait)
+	}
+}
+
+// next issues an ID, or reports how long to wait before trying again.
+func (g *Generator) next() (id int64, wait time.Duration, err error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.closed {
-		return 0, ErrClosed
+		return 0, 0, ErrClosed
 	}
 	if g.lease.Done != nil {
 		select {
 		case <-g.lease.Done:
-			return 0, errs.Wrap(ErrNodeLost, "", slog.Int64("node", g.node))
+			return 0, 0, errs.Wrap(ErrNodeLost, "", slog.Int64("node", g.node))
 		default:
 		}
 	}
-	for {
-		now := g.now()
-		ms := now.UnixMilli() - g.epoch
-		if ms < 0 || ms > g.maxTime {
-			return 0, errs.Wrap(ErrTimeRange, "", slog.Time("now", now))
-		}
-		switch {
-		case ms > g.last:
-			g.last, g.seq = ms, 0
-		case ms == g.last:
-			if g.seq == g.maxSeq {
-				// Sequence exhausted: wait for the next millisecond.
-				time.Sleep(time.UnixMilli(g.epoch + ms + 1).Sub(now))
-				continue
-			}
-			g.seq++
-		default:
-			behind := time.Duration(g.last-ms) * time.Millisecond
-			if g.policy == ClockFail || behind > g.maxWait {
-				return 0, errs.Wrap(ErrClockBackward, "", slog.Duration("behind", behind))
-			}
-			time.Sleep(behind)
-			continue
-		}
-		return g.last<<g.timeShift | g.nodeBits | g.seq, nil
+	now := g.now()
+	ms := now.UnixMilli() - g.epoch
+	if ms < 0 || ms > g.maxTime {
+		return 0, 0, errs.Wrap(ErrTimeRange, "", slog.Time("now", now))
 	}
+	switch {
+	case ms > g.last:
+		g.last, g.seq = ms, 0
+	case ms == g.last:
+		if g.seq == g.maxSeq {
+			// Sequence exhausted: wait for the next millisecond.
+			return 0, max(time.UnixMilli(g.epoch+ms+1).Sub(now), time.Nanosecond), nil
+		}
+		g.seq++
+	default:
+		behind := time.Duration(g.last-ms) * time.Millisecond
+		if g.policy == ClockFail || behind > g.maxWait {
+			return 0, 0, errs.Wrap(ErrClockBackward, "", slog.Duration("behind", behind))
+		}
+		return 0, behind, nil
+	}
+	return g.last<<g.timeShift | g.nodeBits | g.seq, 0, nil
 }
 
 // Close stops the generator and releases its node lease. Later calls to
