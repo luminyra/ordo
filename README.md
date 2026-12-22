@@ -113,7 +113,27 @@ since := layout.FirstAt(time.Now().Add(-24 * time.Hour))
 // SELECT ... WHERE id >= $since
 ```
 
-IDs larger than 2^53 lose precision as JavaScript numbers. Send them to browsers as strings.
+### Encode IDs as strings
+
+IDs larger than 2^53 lose precision as JavaScript numbers, and 19-digit decimals are noisy in URLs and JSON payloads. `Base32` and `Base62` encode non-negative int64 IDs as compact, URL-safe, fixed-width strings that sort in the same order as their integers (`a < b` if and only if `Encode(a) < Encode(b)`):
+
+| Encoding | Length | Alphabet | Properties |
+| --- | --- | --- | --- |
+| `Base32` | 13 | `0-9`, `a-z` without `i`, `l`, `o`, `u` | Lowercase Crockford Base32; case-safe and free of ambiguous letters |
+| `Base62` | 11 | `0-9`, `A-Z`, `a-z` | Shortest alphanumeric form; case-sensitive ASCII order |
+
+Attach a resource prefix with `WithPrefix` for typed external IDs that still preserve sort order:
+
+```go
+s, err := ordo.Base32.Encode(125876935065612295) // "03fsmcz800c07"
+id, err := ordo.Base32.Decode(s)                 // 125876935065612295
+
+msgID, err := ordo.Base32.WithPrefix("msg")
+s, err = msgID.Encode(125876935065612295)        // "msg_03fsmcz800c07"
+id, err = msgID.Decode(s)                        // 125876935065612295
+```
+
+Use `AppendEncode` to encode into an existing byte slice without allocating, for example in a domain type's `MarshalText` or `AppendText`. `Decode` is strict and fails with `ErrInvalidID` on a wrong prefix, wrong length, non-canonical character or value past `math.MaxInt64`.
 
 ### Handle clock steps
 
@@ -218,12 +238,13 @@ On an Apple M4 with 10 parallel goroutines, `Generator.Next` takes 244 ns, the s
 | Issue IDs | `NewGenerator`, `Generator.Next`, `Generator.Close`, `GeneratorConfig` |
 | Describe the bit layout | `Layout`, `Layout.Validate`, `MaxNode`, `MaxSeq`, `End` |
 | Read an ID | `Layout.Decompose`, `Parts`, `Layout.FirstAt` |
+| Encode and decode IDs | `Encoding`, `Base32`, `Base62`, `Encode`, `AppendEncode`, `Decode`, `WithPrefix` |
 | Handle clock steps | `ClockPolicy`, `ClockWait`, `ClockFail`, `ErrClockBackward` |
 | Supply node IDs | `NodeSource`, `Lease`, `StaticNode`, `ErrNodeLost` |
 | Number a stream | `NewSequencer`, `Sequencer.Next`, `NextN`, `SequencerConfig` |
 | Manage cached keys | `Sequencer.Forget`, `Len`, `Close` |
 | Reserve blocks | `Store`, `SQLStore`, `NewSQLStore`, `MemoryStore` |
-| Compare errors | `ErrTimeRange`, `ErrRegressed`, `ErrOverflow`, `ErrClosed` |
+| Compare errors | `ErrInvalidID`, `ErrTimeRange`, `ErrRegressed`, `ErrOverflow`, `ErrClosed` |
 
 ## Development
 

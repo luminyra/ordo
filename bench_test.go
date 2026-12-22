@@ -51,3 +51,47 @@ func BenchmarkSequencerNext(b *testing.B) {
 		})
 	}
 }
+
+func BenchmarkEncoding(b *testing.B) {
+	msg32, err := ordo.Base32.WithPrefix("msg")
+	if err != nil {
+		b.Fatal(err)
+	}
+	const id int64 = 125876935065612295
+
+	for _, tc := range []struct {
+		name string
+		enc  ordo.Encoding
+	}{
+		{"base32", ordo.Base32},
+		{"base62", ordo.Base62},
+		{"base32_prefix", msg32},
+	} {
+		encoded, err := tc.enc.Encode(id)
+		if err != nil {
+			b.Fatal(err)
+		}
+		b.Run(tc.name+"/Encode", func(b *testing.B) {
+			for b.Loop() {
+				if _, err := tc.enc.Encode(id); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+		b.Run(tc.name+"/AppendEncode", func(b *testing.B) {
+			buf := make([]byte, 0, tc.enc.Len())
+			for b.Loop() {
+				if _, err := tc.enc.AppendEncode(buf[:0], id); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+		b.Run(tc.name+"/Decode", func(b *testing.B) {
+			for b.Loop() {
+				if _, err := tc.enc.Decode(encoded); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}

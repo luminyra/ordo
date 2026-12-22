@@ -10,6 +10,9 @@
 // [NodeSource] supplies the node ID; [StaticNode] takes it from
 // configuration, and a lease-based source can take it from a shared store.
 // [Layout.Decompose] recovers the time, node and sequence of an ID.
+// [Base32] and [Base62] encode IDs as compact, URL-safe, lexicographically
+// ordered strings and decode them back, with optional resource prefixes via
+// [Encoding.WithPrefix].
 //
 // For random, opaque string identifiers, such as public resource names or
 // idempotency keys, use the standard library's uuid.NewV7 instead.

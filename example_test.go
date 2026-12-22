@@ -63,6 +63,40 @@ func ExampleLayout_Decompose() {
 	// true
 }
 
+func ExampleEncoding() {
+	const id int64 = 125876935065612295
+
+	b32, err := ordo.Base32.Encode(id)
+	if err != nil {
+		log.Fatal(err)
+	}
+	b62, err := ordo.Base62.Encode(id)
+	if err != nil {
+		log.Fatal(err)
+	}
+	got, err := ordo.Base32.Decode(b32)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(b32, b62, got == id)
+	// Output: 03fsmcz800c07 09IW61wSHJ9 true
+}
+
+func ExampleEncoding_WithPrefix() {
+	msgID, err := ordo.Base32.WithPrefix("msg")
+	if err != nil {
+		log.Fatal(err)
+	}
+	a, _ := msgID.Encode(125876935065612295)
+	b, _ := msgID.Encode(125876935065612296)
+	decoded, err := msgID.Decode(a)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(a, a < b, decoded)
+	// Output: msg_03fsmcz800c07 true 125876935065612295
+}
+
 func ExampleStaticNode() {
 	_, err := ordo.NewGenerator(context.Background(), ordo.StaticNode(1024), ordo.GeneratorConfig{})
 	fmt.Println(err)

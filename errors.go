@@ -27,4 +27,10 @@ var (
 
 	// ErrOverflow reports that a sequence would pass the largest int64.
 	ErrOverflow = errs.Sentinel("ordo: sequence overflow")
+
+	// ErrInvalidID reports a negative ID passed to [Encoding.Encode] or
+	// [Encoding.AppendEncode], or a string that is not a valid encoded ID
+	// for the [Encoding] (wrong prefix, wrong length, invalid character or
+	// a value larger than the largest int64).
+	ErrInvalidID = errs.Sentinel("ordo: invalid ID")
 )
