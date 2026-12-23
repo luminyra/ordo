@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+Released as `v0.2.0`.
+
 ### Added
 
 - `Encoding`, `Base32` (13-character lowercase Crockford Base32) and `Base62` (11-character alphanumeric) encode non-negative int64 IDs as compact, URL-safe, lexicographically ordered strings and decode them strictly back, with `AppendEncode` for zero-allocation formatting, `WithPrefix` for typed resource prefixes such as `"msg_03fsmcz800c07"`, and `ErrInvalidID` for negative IDs or malformed strings.
